@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reece & Wyatt Movie Club</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101014;--panel:#1a1a22;--line:#33333f;--ink:#f6f4ff;--muted:#a9a8c0;--r:#ff5a4d;--w:#12d6c4;--gold:#ffbf1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:0 14px 60px}
+.hero{padding:26px 0 18px}
+h1{font:400 clamp(44px,13vw,110px)/.88 "Bowlby One",Impact,sans-serif;margin:0;letter-spacing:-.02em}
+h1 .r{color:var(--r)}h1 .w{color:var(--w)}h1 .a{color:var(--gold)}
+.hero p{margin:10px 0 0;font-weight:800;font-size:18px}
+.hero .me{color:var(--muted);font-weight:600;font-size:14px;margin-top:6px}
+h2{font:400 22px/1.2 "Bowlby One",Impact,sans-serif;margin:0 0 10px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:transparent;border-radius:999px;padding:6px 16px;font-weight:800}
+button:hover{border-color:var(--ink)}
+button.go{background:var(--gold);border-color:var(--gold);color:#161000}
+button.sm{padding:2px 10px;font-size:13px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.tabs button{font-size:17px;padding:8px 20px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+label{display:grid;gap:3px;font-weight:600;font-size:14px}
+input,textarea,select{background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
+.form{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+@media(max-width:640px){.row2,.form{grid-template-columns:1fr}.pvbox{max-width:200px}}
+.cat{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.stars button{border:0;padding:0 2px;font-size:28px;line-height:1;color:var(--line)}
+.stars button.on,.stars button:hover{color:var(--gold)}
+.fld{margin-top:12px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.poster{aspect-ratio:2/3;border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.35);transition:transform .15s}
+.poster:hover{transform:translateY(-4px) rotate(-1deg)}
+.poster .top{display:flex;justify-content:space-between;font-weight:800;font-size:13px}
+.poster h3{margin:0;font:400 var(--fs,26px)/1 "Bowlby One",Impact,sans-serif;overflow-wrap:anywhere}
+.poster .big{font:400 54px/1 "Bowlby One",Impact,sans-serif}
+.poster .pp{display:flex;gap:12px;font-weight:800;font-size:14px}
+.poster .q{font-size:13px;font-style:italic;line-height:1.25;margin:6px 0 0;opacity:.9}
+.poster.hero1{grid-column:span 2;grid-row:span 2;padding:18px}
+.poster.hero1 h3{font-size:var(--fs1,44px)}
+.poster.hero1 .big{font-size:96px}
+.poster.mini{width:130px;aspect-ratio:2/3;flex:none;padding:8px;box-shadow:none}
+.poster.mini h3{font-size:15px}.poster.mini .big{font-size:30px}
+.poster.mini:hover{transform:none}
+.cat small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.stars{white-space:nowrap}
+.poster.img h3{display:none}.poster.img{text-shadow:0 1px 4px #000}
+.poster.img .bot{margin:-12px;padding:36px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88))}
+.poster.hero1.img .bot{margin:-18px;padding:48px 18px 18px}
+.radar{display:block;width:100%;max-width:280px;margin:12px auto 0}
+.tag{background:var(--gold);color:#161000;font-weight:800;font-size:12px;border-radius:5px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+.br{display:grid;grid-template-columns:34px 1fr 36px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.tr{background:var(--bg);border-radius:99px;height:12px;overflow:hidden}.tr i{display:block;height:100%}
+.cg{margin-bottom:10px}.cg>span{font-weight:800;font-size:14px}
+#reveal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.75);z-index:40;text-align:center;cursor:pointer}
+#reveal[hidden]{display:none}
+#reveal b{display:block;font:400 clamp(90px,28vw,200px)/1 "Bowlby One",Impact,sans-serif;color:var(--gold)}
+.sub{color:var(--muted);font-size:14px}
+.rv{display:flex;gap:14px;align-items:flex-start}
+.rv .body{flex:1;min-width:0}
+.rv h3{margin:0;font:800 19px/1.2 Figtree,sans-serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:640px){.rv{flex-direction:column}.two{grid-template-columns:1fr}}
+.take{border-left:5px solid var(--line);padding:6px 10px;background:var(--bg);border-radius:6px}
+.take.r{border-color:var(--r)}.take.w{border-color:var(--w)}
+.take p{margin:4px 0 0;white-space:pre-wrap}
+.bars{font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.err{color:var(--r);font-weight:800}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
+.awards div{background:var(--panel);border-left:6px solid var(--gold);border-radius:8px;padding:10px 12px}
+.awards b{display:block;font:400 17px/1.2 "Bowlby One",Impact,sans-serif;color:var(--gold);margin:2px 0}
+.filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.filter input{width:auto}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <h1><span class="r">Reece</span><span class="a"> &amp; </span><span class="w">Wyatt</span><br>at the movies</h1>
+  <p id="stats"></p>
+  <div class="me" id="me"></div>
+</header>
+
+<section class="card" id="setup" hidden>
+  <h2>One-time setup</h2>
+  <p class="sub">Paste your Supabase project URL and key, pick a club passcode (the same one on both devices), and say who you are. This stays in this browser only.</p>
+  <div class="row2"><label>Supabase URL<input id="su" placeholder="https://xxxx.supabase.co"></label><label>Club passcode<input id="sc" placeholder="any word you both use"></label></div>
+  <label>Public key<input id="sk" autocomplete="off"></label>
+  <div class="fld"><label>TMDB key for real posters (optional)<input id="st" autocomplete="off"></label></div>
+  <div class="fld"><label>I am<select id="sw"><option>Reece</option><option>Wyatt</option></select></label></div>
+  <p><button class="go" id="ssave">Save and start</button> <span class="err" id="serr"></span></p>
+</section>
+
+<div id="app" hidden>
+<nav class="tabs" id="tabs">
+  <button data-t="rate" aria-pressed="true">Rate a movie</button>
+  <button data-t="rank" aria-pressed="false">The wall</button>
+  <button data-t="rev" aria-pressed="false">Reviews</button>
+  <button data-t="stats" aria-pressed="false">Stats</button>
+</nav>
+
+<section id="p-rate" class="card">
+  <div class="form">
+    <div class="pvbox"><div id="pv"></div></div>
+    <div>
+      <h2>Score it</h2>
+      <div class="row2">
+        <label>Movie<input id="mt" list="ml" maxlength="90" placeholder="Title"></label>
+        <label>Watched on<input id="md" type="date"></label>
+      </div>
+      <datalist id="ml"></datalist>
+      <div id="cats"></div>
+      <div class="fld"><label>Your critic's review<textarea id="mr" rows="4" maxlength="1500" placeholder="What worked, what didn't, would you go again?"></textarea></label></div>
+      <div class="fld"><label>Pull quote (one line for the wall)<input id="mq" maxlength="120"></label></div>
+      <p><button class="go" id="msave">Save my review</button> <span id="mmsg" class="sub"></span></p>
+    </div>
+  </div>
+</section>
+
+<section id="p-rank" hidden>
+  <div class="filter"><button data-m="month" aria-pressed="true">Month</button><button data-m="year" aria-pressed="false">Year</button>
+    <input id="pm" type="month" aria-label="Month"></div>
+  <div id="awards"></div>
+  <div id="ranks"></div>
+</section>
+
+<section id="p-rev" hidden><div id="revs"></div></section>
+<section id="p-stats" hidden><div id="stat2"></div></section>
+<div id="reveal" hidden role="status"></div>
+<p class="sub" id="sync"></p>
+</div>
+</main>
+
+<script>
+const CATS=['Screenplay','Performances','Direction','Cinematography','Score & sound','Pacing','Originality','Emotional impact','Rewatchability','Theater experience'];
+const HINT={'Screenplay':'Story, dialogue and structure','Performances':'Acting across the whole cast','Direction':'Vision and control of the film','Cinematography':'How it looks and is framed','Score & sound':'Music and sound design','Pacing':'Does it earn its runtime?','Originality':'Fresh, or seen it before?','Emotional impact':'Did it get to you?','Rewatchability':'Would you watch it again?','Theater experience':'The room, the seats, the snacks'};
+let P={};try{P=JSON.parse(localStorage.getItem('rw-posters'))||{}}catch(e){}
+const PAL=[['#ff5a4d','#1c0905'],['#ffbf1f','#1c1400'],['#12b5a6','#041f1c'],['#3d4cff','#ffffff'],['#ff7ac8','#2b0a1d'],['#8a3dff','#ffffff']];
+const LS='rw-club-3',$=s=>document.querySelector(s);
+let C={url:'',key:'',club:'',me:'Reece',tmdb:''};try{Object.assign(C,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
+let rows=[],mode='month',draft={};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const avg=a=>{a=a.filter(x=>x>0);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const f1=n=>n==null?'-':n.toFixed(1);
+const other=()=>C.me==='Reece'?'Wyatt':'Reece';
+const key=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
+const col=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const fs=(t,a,b,c)=>t.length>22?a:t.length>12?b:c;
+function poster(m,i,cls){
+  const [bg,fg]=col(m.title||'?'),t=m.title||'Your movie',pp=P[m.key||key(m.title||'')];
+  const qs=[m.Reece,m.Wyatt].filter(x=>x&&x.quote)[0];
+  return `<div class="poster ${cls||''}${pp?' img':''}" style="background:${pp?'#000 url(https://image.tmdb.org/t/p/w342'+pp+') center/cover':bg};color:${pp?'#fff':fg};--fs:${fs(t,'17px','22px','28px')};--fs1:${fs(t,'28px','36px','48px')}">
+    <div class="top"><span>${i?'#'+i:''}</span><span>${m.date||''}</span></div><h3>${esc(t)}</h3>
+    <div class="bot"><div class="big">${f1(m.all)}</div><div class="pp"><span>R ${f1(m.ra)}</span><span>W ${f1(m.wa)}</span></div>${qs&&cls!=='mini'?`<p class="q">"${esc(qs.quote)}"</p>`:''}</div></div>`;
+}
+const api=(p,o={})=>fetch(C.url.replace(/\/$/,'')+'/rest/v1/'+p,{...o,headers:{apikey:C.key,...(C.key.startsWith('eyJ')?{Authorization:'Bearer '+C.key}:{}),'Content-Type':'application/json',...(o.headers||{})}});
+async function load(){
+  try{
+    const r=await api('reviews?select=*&club=eq.'+encodeURIComponent(C.club));
+    if(!r.ok)throw new Error(r.status);rows=await r.json();
+    $('#sync').textContent='Synced '+new Date().toLocaleTimeString();
+  }catch(e){$('#sync').innerHTML='<span class="err">Could not reach the database. Check your setup (URL, key) and your connection.</span>'}
+  draw();
+}
+function movies(){
+  const g={};rows.forEach(x=>{const m=g[x.movie_key]=g[x.movie_key]||{key:x.movie_key,title:x.title,date:x.watched_on,Reece:null,Wyatt:null};m[x.who]=x;if(x.watched_on<m.date)m.date=x.watched_on});
+  return Object.values(g).map(m=>{m.ra=m.Reece?avg(Object.values(m.Reece.scores)):null;m.wa=m.Wyatt?avg(Object.values(m.Wyatt.scores)):null;m.all=avg([m.ra,m.wa]);return m});
+}
+function stars(cat,v){return `<span class="stars">${[1,2,3,4,5].map(i=>`<button data-c="${esc(cat)}" data-v="${i}" class="${v>=i?'on':''}" aria-label="${esc(cat)} ${i} of 5">&#9733;</button>`).join('')}</span>`}
+function drawCats(){
+  $('#cats').innerHTML=CATS.map(c=>`<div class="cat"><span>${c}<small>${HINT[c]||''}</small></span>${stars(c,draft[c]||0)}</div>`).join('');
+  const a=avg(Object.values(draft));$('#pv').innerHTML=poster({title:$('#mt').value.trim(),date:$('#md').value,all:a,ra:C.me==='Reece'?a:null,wa:C.me==='Wyatt'?a:null},0);
+}
+function fillFromMine(){
+  const m=rows.find(x=>x.movie_key===key($('#mt').value)&&x.who===C.me);
+  if(m){draft={...m.scores};$('#mr').value=m.review||'';$('#mq').value=m.quote||'';$('#md').value=m.watched_on;$('#mmsg').textContent='Editing your saved review.'}
+  else $('#mmsg').textContent='';
+  drawCats();
+}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,v=+b.dataset.v;draft[c]=draft[c]===v?0:v;drawCats()});
+$('#mt').addEventListener('change',()=>{fillFromMine();const t=$('#mt').value.trim();if(t)getPosters([{key:key(t),title:t}])});$('#mt').addEventListener('input',drawCats);
+$('#msave').onclick=async()=>{
+  const t=$('#mt').value.trim();if(!t){$('#mmsg').textContent='Enter a movie title first.';return}
+  if(!Object.values(draft).some(v=>v>0)){$('#mmsg').textContent='Give at least one category a star rating.';return}
+  const body=[{club:C.club,movie_key:key(t),title:t,watched_on:$('#md').value||today(),who:C.me,scores:draft,review:$('#mr').value.trim(),quote:$('#mq').value.trim(),updated_at:new Date().toISOString()}];
+  try{
+    const r=await api('reviews?on_conflict=club,movie_key,who',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});
+    if(!r.ok)throw 0;$('#mmsg').textContent='Saved. Check The wall.';await load();celebrate(t);
+  }catch(e){$('#mmsg').textContent='Save failed. Check your connection and database setup.'}
+};
+async function getPosters(ms){
+  if(!C.tmdb)return;let ch=false;
+  for(const m of ms){if(m.key in P)continue;P[m.key]=null;ch=true;
+    try{const j=await(await fetch('https://api.themoviedb.org/3/search/movie?api_key='+encodeURIComponent(C.tmdb)+'&query='+encodeURIComponent(m.title))).json();const h=(j.results||[]).find(x=>x.poster_path);P[m.key]=h?h.poster_path:null}catch(e){}}
+  if(ch){try{localStorage.setItem('rw-posters',JSON.stringify(P))}catch(e){}draw();drawCats()}
+}
+function radar(m){
+  const n=CATS.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[100+Math.cos(a)*70*v/5,100+Math.sin(a)*70*v/5]};
+  const poly=(x,c)=>`<polygon points="${CATS.map((k,i)=>pt(i,x.scores[k]||0).join(',')).join(' ')}" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="2"/>`;
+  const rings=[1,2,3,4,5].map(v=>`<polygon points="${CATS.map((k,i)=>pt(i,v).join(',')).join(' ')}" fill="none" stroke="#33333f"/>`).join('');
+  const lab=CATS.map((k,i)=>{const[x,y]=pt(i,6.4);return`<text x="${x}" y="${y}" font-size="8" fill="#a9a8c0" text-anchor="middle">${esc(k.split(' ')[0])}</text>`}).join('');
+  return`<svg viewBox="-25 -5 250 210" class="radar" role="img" aria-label="Reece and Wyatt scores by category">${rings}${poly(m.Reece,'#ff5a4d')}${poly(m.Wyatt,'#12d6c4')}${lab}</svg>`;
+}
+const badge=m=>m.ra==null||m.wa==null?'':Math.abs(m.ra-m.wa)>=1.5?'Split decision':m.all>=4?'Unanimous love':m.all<=2?'Both pass':'';
+function stats(ms){
+  const yr=today().slice(0,4),ys=ms.filter(m=>m.date.slice(0,4)===yr&&m.all!=null),el=$('#stat2');
+  if(!ys.length){el.innerHTML='<div class="empty card">Rate a few movies and your charts show up here.</div>';return}
+  const bar=(l,v,c)=>`<div class="br"><span>${l}</span><div class="tr"><i style="width:${(v||0)*20}%;background:${c}"></i></div><b>${f1(v)}</b></div>`;
+  const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((n,i)=>bar(n,avg(ys.filter(m=>+m.date.slice(5,7)===i+1).map(m=>m.all)),'var(--gold)')).join('');
+  const cat=CATS.map(c=>`<div class="cg"><span>${c}</span>${bar('R',avg(ys.map(m=>m.Reece&&m.Reece.scores[c]||0)),'var(--r)')}${bar('W',avg(ys.map(m=>m.Wyatt&&m.Wyatt.scores[c]||0)),'var(--w)')}</div>`).join('');
+  const ra=avg(ys.map(m=>m.ra||0)),wa=avg(ys.map(m=>m.wa||0));
+  const tough=ra==null||wa==null?'It takes both of you rating to decide.':ra<wa?'Reece is the tougher critic':wa<ra?'Wyatt is the tougher critic':'Dead tie';
+  el.innerHTML=`<div class="card"><h2>Average by month</h2>${mon}</div><div class="card"><h2>Average by category</h2>${cat}</div><div class="card"><h2>Tougher critic</h2><p><b>${tough}.</b> ${ra!=null&&wa!=null?'Reece averages '+f1(ra)+', Wyatt '+f1(wa)+'.':''}</p></div>`;
+}
+function confetti(){
+  const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';c.width=innerWidth;c.height=innerHeight;document.body.append(c);
+  const x=c.getContext('2d'),cols=['#ff5a4d','#ffbf1f','#12d6c4','#ff7ac8','#8a3dff'],p=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*250,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:5+Math.random()*6,c:cols[Math.random()*5|0]}));
+  let f=0;(function t(){x.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;x.fillStyle=q.c;x.fillRect(q.x,q.y,q.s,q.s)});if(++f<160)requestAnimationFrame(t);else c.remove()})();
+}
+function reveal(t,a){
+  const o=$('#reveal'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  o.innerHTML=`<div><small class="sub">${esc(t)}</small><b id="rn">${still?a.toFixed(1):'0.0'}</b><small class="sub">your score out of 5</small></div>`;o.hidden=false;
+  if(!still){const s=performance.now();(function f(n){const p=Math.min(1,(n-s)/900);$('#rn').textContent=(a*p).toFixed(1);if(p<1)requestAnimationFrame(f)})(s)}
+  setTimeout(()=>o.hidden=true,3000);o.onclick=()=>o.hidden=true;
+}
+function celebrate(t){
+  const ms=movies(),m=ms.find(x=>x.key===key(t));reveal(t,avg(Object.values(draft)));
+  if(!m||m.all==null)return;
+  const l=ms.filter(x=>x.all!=null&&x.date.slice(0,7)===m.date.slice(0,7)).sort((a,b)=>b.all-a.all);
+  if(l.length>1&&l[0]===m&&!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(confetti,400);
+}
+function draw(){
+  $('#ml').innerHTML=[...new Set(rows.map(x=>x.title))].map(t=>`<option value="${esc(t)}">`).join('');
+  const ms=movies(),yr=today().slice(0,4),thisYr=ms.filter(m=>m.date.slice(0,4)===yr&&m.all!=null);
+  $('#stats').textContent=thisYr.length?`${thisYr.length} movie${thisYr.length>1?'s':''} watched in ${yr}. Combined average ${f1(avg(thisYr.map(m=>m.all)))} out of 5.`:'Your year in movies starts with the first review.';
+  const pm=$('#pm').value||today().slice(0,7),inR=m=>mode==='month'?m.date.slice(0,7)===pm:m.date.slice(0,4)===pm.slice(0,4);
+  const list=ms.filter(m=>inR(m)&&m.all!=null).sort((a,b)=>b.all-a.all);
+  $('#ranks').innerHTML=list.length?`<div class="wall">${list.map((m,i)=>poster(m,i+1,i===0?'hero1':'')).join('')}</div>`:`<div class="empty card">No movies scored in this ${mode} yet. Rate one and it lands on the wall.</div>`;
+  let aw='';
+  if(mode==='year'&&list.length){
+    const out=[];
+    CATS.forEach(c=>{let best=null;list.forEach(m=>{const v=avg([m.Reece&&m.Reece.scores[c],m.Wyatt&&m.Wyatt.scores[c]].map(x=>x||0));if(v!=null&&(!best||v>best.v))best={v,t:m.title}});if(best)out.push(`<div>Best ${c.toLowerCase()}<b>${esc(best.t)}</b>${f1(best.v)}</div>`)});
+    const both=list.filter(m=>m.ra!=null&&m.wa!=null).sort((a,b)=>Math.abs(b.ra-b.wa)-Math.abs(a.ra-a.wa))[0];
+    if(both)out.push(`<div>Biggest disagreement<b>${esc(both.title)}</b>Reece ${f1(both.ra)} vs Wyatt ${f1(both.wa)}</div>`);
+    const ra=avg(list.map(m=>m.ra||0)),wa=avg(list.map(m=>m.wa||0));
+    if(ra!=null&&wa!=null)out.push(`<div>Harsher critic<b>${ra<wa?'Reece':wa<ra?'Wyatt':'Tie'}</b>Reece ${f1(ra)} avg, Wyatt ${f1(wa)} avg</div>`);
+    aw=`<div class="awards">${out.join('')}</div>`;
+  }
+  $('#awards').innerHTML=aw;
+  getPosters(ms);stats(ms);const all=ms.sort((a,b)=>b.date.localeCompare(a.date));
+  $('#revs').innerHTML=all.length?all.map(m=>{
+    const mine=m[C.me];
+    const take=(x,who)=>{
+      if(!x)return `<div class="take"><b>${who}</b><p class="sub">Hasn't rated it yet.</p></div>`;
+      if(who!==C.me&&!mine)return `<div class="take ${who==='Reece'?'r':'w'}"><b>${who}</b><p class="sub">Rate this movie to see ${who}'s take.</p></div>`;
+      return `<div class="take ${who==='Reece'?'r':'w'}"><b>${who}: ${f1(avg(Object.values(x.scores)))}/5</b><div class="bars">${Object.keys(x.scores).filter(c=>x.scores[c]).map(c=>esc(c)+' '+x.scores[c]).join(' - ')}</div>${x.review?`<p>${esc(x.review)}</p>`:''}</div>`};
+    return `<article class="card rv">${poster(m,0,'mini')}<div class="body"><h3>${esc(m.title)}${badge(m)?`<span class="tag">${badge(m)}</span>`:''}</h3><div class="sub">${m.date}</div>
+      <div class="two">${take(m.Reece,'Reece')}${take(m.Wyatt,'Wyatt')}</div>${mine&&m.Reece&&m.Wyatt?radar(m):''}
+      ${mine?`<p><button class="sm" data-del="${esc(m.key)}">Delete my review</button></p>`:''}</div></article>`}).join('')
+    :'<div class="empty card">No reviews yet. Score your first movie.</div>';
+}
+$('#revs').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-del]');if(!b||!confirm('Delete your review of this movie?'))return;
+  await api('reviews?club=eq.'+encodeURIComponent(C.club)+'&movie_key=eq.'+encodeURIComponent(b.dataset.del)+'&who=eq.'+C.me,{method:'DELETE'});load();
+});
+function show(t){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  ['rate','rank','rev','stats'].forEach(x=>$('#p-'+x).hidden=x!==t);
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+$('#pm').onchange=draw;
+$('#ssave').onclick=()=>{
+  C={url:$('#su').value.trim(),key:$('#sk').value.trim(),club:$('#sc').value.trim().toLowerCase(),me:$('#sw').value,tmdb:$('#st').value.trim()};
+  if(!/^https:\/\/.+/.test(C.url)||!C.key||!C.club){$('#serr').textContent='Fill in all three fields. The URL starts with https://';return}
+  try{localStorage.setItem(LS,JSON.stringify(C))}catch(e){}start();
+};
+function start(){
+  if(!C.url||!C.key||!C.club){$('#setup').hidden=false;$('#app').hidden=true;return}
+  $('#setup').hidden=true;$('#app').hidden=false;
+  $('#me').innerHTML=`Rating as <b>${C.me}</b> <button class="sm" id="chg">Change setup</button>`;
+  $('#chg').onclick=()=>{$('#su').value=C.url;$('#sk').value=C.key;$('#sc').value=C.club;$('#sw').value=C.me;$('#st').value=C.tmdb||'';$('#setup').hidden=false};
+  $('#md').value=today();$('#pm').value=today().slice(0,7);drawCats();load();
+}
+setInterval(()=>{if(!$('#app').hidden&&!document.hidden)load()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#app').hidden)load()});
+start();
+</script>
+</body>
+</html>
