@@ -64,6 +64,13 @@ input,textarea,select{background:var(--bg);border:2px solid var(--line);border-r
 #reveal[hidden]{display:none}
 #reveal b{display:block;font:400 clamp(90px,28vw,200px)/1 "Bowlby One",Impact,sans-serif;color:var(--gold)}
 .sub{color:var(--muted);font-size:14px}
+.wl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.wl:last-child{border:0}
+.ck{display:flex;gap:12px;align-items:center;font-size:17px;font-weight:800}
+.ck input{width:24px;height:24px;padding:0;accent-color:var(--gold);flex:none}
+.wl.dn .ck span{text-decoration:line-through;opacity:.6}
+.wl .sub{grid-column:1}.wa{grid-column:2;grid-row:1/3;display:flex;gap:6px}
+.wl+.wl{margin:0}ul.wlu{list-style:none;margin:0;padding:0}
 .rv{display:flex;gap:14px;align-items:flex-start}
 .rv .body{flex:1;min-width:0}
 .rv h3{margin:0;font:800 19px/1.2 Figtree,sans-serif}
@@ -106,6 +113,7 @@ input,textarea,select{background:var(--bg);border:2px solid var(--line);border-r
   <button data-t="rank" aria-pressed="false">The wall</button>
   <button data-t="rev" aria-pressed="false">Reviews</button>
   <button data-t="stats" aria-pressed="false">Stats</button>
+  <button data-t="list" aria-pressed="false">Watchlist</button>
 </nav>
 
 <section id="p-rate" class="card">
@@ -135,6 +143,12 @@ input,textarea,select{background:var(--bg);border:2px solid var(--line);border-r
 
 <section id="p-rev" hidden><div id="revs"></div></section>
 <section id="p-stats" hidden><div id="stat2"></div></section>
+<section id="p-list" hidden>
+  <div class="card"><h2>Recommend a movie</h2>
+    <div class="row2"><label>Title<input id="wt" maxlength="90" placeholder="Something we should watch"></label><label>Why?<input id="wn" maxlength="120" placeholder="Optional"></label></div>
+    <p><button class="go" id="wadd">Add to the list</button> <span id="wmsg" class="sub"></span></p></div>
+  <div id="wlist"></div>
+</section>
 <div id="reveal" hidden role="status"></div>
 <p class="sub" id="sync"></p>
 </div>
@@ -170,7 +184,7 @@ async function load(){
     if(!r.ok)throw new Error(r.status);rows=await r.json();
     $('#sync').textContent='Synced '+new Date().toLocaleTimeString();
   }catch(e){$('#sync').innerHTML='<span class="err">Could not reach the database. Check your setup (URL, key) and your connection.</span>'}
-  draw();
+  draw();loadWL();
 }
 function movies(){
   const g={};rows.forEach(x=>{const m=g[x.movie_key]=g[x.movie_key]||{key:x.movie_key,title:x.title,date:x.watched_on,Reece:null,Wyatt:null};m[x.who]=x;if(x.watched_on<m.date)m.date=x.watched_on});
@@ -273,9 +287,35 @@ $('#revs').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-del]');if(!b||!confirm('Delete your review of this movie?'))return;
   await api('reviews?club=eq.'+encodeURIComponent(C.club)+'&movie_key=eq.'+encodeURIComponent(b.dataset.del)+'&who=eq.'+C.me,{method:'DELETE'});load();
 });
+let wl=[];
+async function loadWL(){
+  try{const r=await api('watchlist?select=*&club=eq.'+encodeURIComponent(C.club)+'&order=created_at.desc');if(!r.ok)throw 0;wl=await r.json();drawWL()}
+  catch(e){$('#wlist').innerHTML='<div class="empty card">The watchlist needs one more database step. Run the watchlist SQL in Supabase, then refresh.</div>'}
+}
+function drawWL(){
+  const todo=wl.filter(x=>!x.done),done=wl.filter(x=>x.done);
+  const row=x=>`<li class="wl ${x.done?'dn':''}"><label class="ck"><input type="checkbox" data-w="${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.title)}</span></label><span class="sub">Recommended by ${esc(x.added_by)}${x.note?' - '+esc(x.note):''}</span><span class="wa"><button class="sm" data-rate="${esc(x.title)}">Rate</button><button class="sm" data-wd="${esc(x.id)}">Remove</button></span></li>`;
+  $('#wlist').innerHTML=wl.length?`<div class="card"><h2>To watch (${todo.length})</h2>${todo.length?`<ul class="wlu">${todo.map(row).join('')}</ul>`:'<p class="sub">All caught up. Add another recommendation.</p>'}</div>
+    ${done.length?`<div class="card"><h2>Checked off (${done.length} of ${wl.length})</h2><ul class="wlu">${done.map(row).join('')}</ul></div>`:''}`
+    :'<div class="empty card">Nothing here yet. Recommend the first movie.</div>';
+}
+$('#wadd').onclick=async()=>{
+  const t=$('#wt').value.trim();if(!t){$('#wmsg').textContent='Enter a title first.';return}
+  try{const r=await api('watchlist',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify([{club:C.club,title:t,added_by:C.me,note:$('#wn').value.trim()}])});
+    if(!r.ok)throw 0;$('#wt').value='';$('#wn').value='';$('#wmsg').textContent='Added.';loadWL()}
+  catch(e){$('#wmsg').textContent='Could not add. Did you run the watchlist SQL?'}
+};
+$('#wlist').addEventListener('click',async e=>{
+  const c=e.target.closest('input[data-w]');
+  if(c){await api('watchlist?id=eq.'+encodeURIComponent(c.dataset.w),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({done:c.checked})});loadWL();return}
+  const d=e.target.closest('button[data-wd]');
+  if(d){if(confirm('Remove this from the list?')){await api('watchlist?id=eq.'+encodeURIComponent(d.dataset.wd),{method:'DELETE'});loadWL()}return}
+  const rt=e.target.closest('button[data-rate]');
+  if(rt){$('#mt').value=rt.dataset.rate;show('rate');fillFromMine();scrollTo(0,0)}
+});
 function show(t){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
-  ['rate','rank','rev','stats'].forEach(x=>$('#p-'+x).hidden=x!==t);
+  ['rate','rank','rev','stats','list'].forEach(x=>$('#p-'+x).hidden=x!==t);
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
